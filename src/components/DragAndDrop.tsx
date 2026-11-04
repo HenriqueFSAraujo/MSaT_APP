@@ -1,29 +1,35 @@
-import type { CSSProperties } from 'react';
-import { Minus } from 'lucide-react';
-import { formatBytes, useFileDrop } from '../hooks/useFileDrop';
+import { useRef, type CSSProperties } from 'react';
+import { FolderOpen, Minus } from 'lucide-react';
+import { DEFAULT_ALLOWED_EXTENSIONS, formatBytes, useFileDrop } from '../hooks/useFileDrop';
 import type { UseFileDropOptions } from '../hooks/useFileDrop';
 import { Button } from './ui/button';
 
 export interface FileDropzoneProps extends UseFileDropOptions {
   label?: string;
   className?: string;
+  id?: string;
 }
 
 export function FileDropzone({
   label = 'Arraste os documentos do Explorador de Arquivos para esta caixa',
   className,
+  id,
   disabled = false,
   ...options
 }: FileDropzoneProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     files,
     errors,
     isDragging,
     dropHandlers,
+    addFiles,
     removeFile,
     allowedLabel,
     maxSizeMB,
   } = useFileDrop({ ...options, disabled });
+  const { allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS, multiple = true } = options;
+  const accept = allowedExtensions.join(',');
 
   const zoneStyle: CSSProperties = {
     display: 'flex',
@@ -57,6 +63,29 @@ export function FileDropzone({
         <small style={{ pointerEvents: 'none', color: '#6b7280' }}>
           Formatos: {allowedLabel} · Tamanho máximo: {maxSizeMB} MB por arquivo
         </small>
+        <input
+          ref={fileInputRef}
+          id={id}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          disabled={disabled}
+          className="hidden"
+          onChange={(event) => {
+            if (event.currentTarget.files) addFiles(event.currentTarget.files);
+            event.currentTarget.value = '';
+          }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-2"
+          disabled={disabled}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <FolderOpen className="mr-2 h-4 w-4" aria-hidden="true" />
+          Selecionar arquivos
+        </Button>
       </div>
 
       {errors.length > 0 && (

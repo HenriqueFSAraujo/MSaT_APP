@@ -1,5 +1,5 @@
 import { useFormContext } from 'react-hook-form';
-import { CheckCircle2, ExternalLink, Download } from 'lucide-react';
+import { ExternalLink, Download } from 'lucide-react';
 import FileDropzone from '@/components/DragAndDrop';
 import {
   Select,
@@ -26,8 +26,8 @@ export const InputFile = ({
   required = false,
 }: InputFileProps) => {
   const {
-    register,
     setValue,
+    register,
     clearErrors,
     getValues,
     watch,
@@ -51,7 +51,7 @@ export const InputFile = ({
         files: uploadedFiles,
         file: uploadedFiles[0],
       },
-      { shouldValidate: true },
+      { shouldValidate: true, shouldDirty: true },
     );
     if (files.length > 0) clearErrors(name);
   };
@@ -88,7 +88,7 @@ export const InputFile = ({
 
   return (
     <>
-      <div className={`w-full space-y-4 p-5 border rounded-lg transition-colors ${errors[name]
+      <div className={`flex h-full w-full flex-col gap-4 rounded-lg border p-5 transition-colors ${errors[name]
         ? 'border-red-300 bg-red-50'
         : 'border-gray-200 bg-transparent'
         }`}>
@@ -142,11 +142,7 @@ export const InputFile = ({
         )}
 
         <input
-          type="file"
-          id={id}
-          accept={accept}
-          className="hidden"
-          multiple
+          type="hidden"
           {...register(name, {
             validate: (value) => {
               if (!required) return true;
@@ -164,12 +160,11 @@ export const InputFile = ({
               }
 
               return true;
-            }
+            },
           })}
-          disabled={isFileInputDisabled()}
         />
 
-        <div className="mt-2 space-y-2">
+        <div className="mt-auto space-y-2">
           {currentValue?.option?.type === 'none' ? (
             <div className="w-full p-4 border border-gray-200 bg-gray-50 rounded-md text-center text-gray-500 text-sm">
               Documento não é necessário
@@ -177,6 +172,7 @@ export const InputFile = ({
           ) : shouldShowFileInput() ? (
             <FileDropzone
               className="w-full"
+              id={id}
               label="Arraste os arquivos do Explorador de Arquivos para este campo"
               allowedExtensions={accept.split(',')}
               maxSizeMB={5}
