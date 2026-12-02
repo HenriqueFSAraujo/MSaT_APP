@@ -15,6 +15,7 @@ export interface InputFileProps {
   downloadLabel?: string;
   downloadLink?: string;
   required?: boolean;
+  existingFilesCount?: number;
 }
 
 export type DataProps = {

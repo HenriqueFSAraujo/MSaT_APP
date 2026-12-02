@@ -36,9 +36,12 @@ export function FileDropzone({
   const {
     allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS,
     maxFiles = DEFAULT_MAX_FILES,
+    initialFileCount = 0,
     multiple = true,
   } = options;
   const accept = allowedExtensions.join(',');
+  const fileLimit = multiple ? maxFiles : 1;
+  const remainingFiles = Math.max(0, fileLimit - initialFileCount - files.length);
 
   const zoneStyle: CSSProperties = {
     display: 'flex',
@@ -70,8 +73,8 @@ export function FileDropzone({
       >
         <strong>{isDragging ? 'Solte os arquivos para anexar' : label}</strong>
         <small style={{ pointerEvents: 'none', color: '#6b7280' }}>
-          Formatos: {allowedLabel} · Tamanho máximo: {maxSizeMB} MB por arquivo · Limite:{' '}
-          {multiple ? maxFiles : 1} arquivos
+          Formatos: {allowedLabel} · Tamanho máximo: {maxSizeMB} MB por arquivo ·{' '}
+          Documentos restantes: {remainingFiles}
         </small>
         <input
           ref={fileInputRef}

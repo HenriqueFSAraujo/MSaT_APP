@@ -16,10 +16,11 @@ export const DocumentData = ({ label }: { label: string }) => {
   const { id: StudentId } = useParams<{ id: string }>();
 
   const { mutate: uploadDocuments, isPending: isUploading } = PostMultipleDocumentsData();
-  const { data: documentsList, refetch: refetchDocuments } = useAllDocumentsList(
-    Number(StudentId),
-    ALL_DOCUMENT_TYPES
-  );
+  const {
+    data: documentsList,
+    isLoading: isLoadingDocuments,
+    refetch: refetchDocuments,
+  } = useAllDocumentsList(Number(StudentId), ALL_DOCUMENT_TYPES);
   const { mutate: viewDocument } = useViewDocument();
 
   const methods = useForm<FormValues>({
@@ -188,13 +189,16 @@ export const DocumentData = ({ label }: { label: string }) => {
                       name={name}
                       id={`file-input-${name}`}
                       accept=".pdf"
-                      disabled={formValues[name as keyof FormValues] === 'Não possui'}
+                      disabled={
+                        formValues[name as keyof FormValues] === 'Não possui' || isLoadingDocuments
+                      }
                       selectOptions={options}
                       description={desc}
                       linkLabel={linkLabel}
                       openLink={openLink}
                       downloadLabel={downloadLabel}
                       downloadLink={downloadLink}
+                      existingFilesCount={getDocumentsByType(name).length}
                     />
 
                     {getDocumentsByType(name).length > 0 && (

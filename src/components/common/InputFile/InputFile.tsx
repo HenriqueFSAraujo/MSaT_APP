@@ -25,6 +25,7 @@ export const InputFile = ({
   downloadLabel,
   downloadLink,
   required = false,
+  existingFilesCount = 0,
 }: InputFileProps) => {
   const {
     setValue,
@@ -176,8 +177,9 @@ export const InputFile = ({
               id={id}
               label="Arraste os arquivos do Explorador de Arquivos para este campo"
               allowedExtensions={accept.split(',')}
-              maxSizeMB={5}
+              maxSizeMB={8}
               maxFiles={DEFAULT_MAX_FILES}
+              initialFileCount={existingFilesCount}
               multiple
               disabled={isFileInputDisabled()}
               onFilesChange={handleFilesChange}

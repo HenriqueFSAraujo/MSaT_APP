@@ -3,7 +3,7 @@ import type { DragEvent } from 'react';
 
 export const DEFAULT_ALLOWED_EXTENSIONS = ['.txt', '.doc', '.docx', '.pdf'] as const;
 export const DEFAULT_MAX_SIZE_MB = 10; // limite médio para documentos escolares
-export const DEFAULT_MAX_FILES = 20;
+export const DEFAULT_MAX_FILES = 50;
 
 export type FileRejectionReason = 'type' | 'size' | 'empty' | 'duplicate' | 'limit';
 
@@ -17,6 +17,7 @@ export interface UseFileDropOptions {
   allowedExtensions?: readonly string[];
   maxSizeMB?: number;
   maxFiles?: number;
+  initialFileCount?: number;
   multiple?: boolean;
   disabled?: boolean;
   onFilesChange?: (files: File[]) => void;
@@ -45,6 +46,7 @@ export function useFileDrop({
   allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS,
   maxSizeMB = DEFAULT_MAX_SIZE_MB,
   maxFiles = DEFAULT_MAX_FILES,
+  initialFileCount = 0,
   multiple = true,
   disabled = false,
   onFilesChange,
@@ -129,7 +131,7 @@ export function useFileDrop({
           reject('duplicate', `"${file.name}": este arquivo já foi anexado.`);
           continue;
         }
-        if (base.length + accepted.length >= limit) {
+        if (initialFileCount + base.length + accepted.length >= limit) {
           reject(
             'limit',
             multiple
@@ -144,7 +146,7 @@ export function useFileDrop({
       setErrors(rejections);
       if (accepted.length > 0) commit([...base, ...accepted]);
     },
-    [disabled, multiple, maxFiles, allowed, allowedLabel, maxSizeBytes, maxSizeMB, commit],
+    [disabled, multiple, maxFiles, initialFileCount, allowed, allowedLabel, maxSizeBytes, maxSizeMB, commit],
   );
 
   const removeFile = useCallback(
