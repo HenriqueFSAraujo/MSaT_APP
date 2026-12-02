@@ -10,6 +10,9 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { InputFileProps } from './type.ds';
+import { toast } from '@/utils/toast';
+
+const MAX_FILES_PER_FIELD = 20;
 
 export const InputFile = ({
   name,
@@ -39,28 +42,28 @@ export const InputFile = ({
 
     if (newFiles.length === 0) return;
 
-    // Limita a 5 arquivos
-    const filesToAdd = newFiles.slice(0, 5);
-
-    // Obtém arquivos existentes
     const existingFiles = currentValue?.files || [];
+    const remainingSlots = Math.max(MAX_FILES_PER_FIELD - existingFiles.length, 0);
 
-    // Combina com os novos arquivos, mantendo o limite de 5
-    const allFiles = [...existingFiles, ...filesToAdd].slice(0, 5);
+    if (newFiles.length > remainingSlots) {
+      toast.error(
+        'Limite de arquivos atingido',
+        `É possível anexar até ${MAX_FILES_PER_FIELD} documentos por campo.`,
+      );
+    }
+
+    const filesToAdd = newFiles
+      .slice(0, remainingSlots)
+      .map((file) => ({ value: file, mimeType: file.type }));
+    const allFiles = [...existingFiles, ...filesToAdd];
 
     setValue(
       name,
       {
         ...currentValue,
-        files: allFiles.map(file => ({
-          value: file,
-          mimeType: file.type,
-        })),
+        files: allFiles,
         // Mantém compatibilidade com versão antiga
-        file: allFiles.length > 0 ? {
-          value: allFiles[0],
-          mimeType: allFiles[0].type,
-        } : undefined,
+        file: allFiles[0],
       },
       { shouldValidate: true }
     );
@@ -237,13 +240,13 @@ export const InputFile = ({
                   </div>
                 </div>
               ))}
-              {currentValue.files.length < 5 && shouldShowFileInput() && (
+              {currentValue.files.length < MAX_FILES_PER_FIELD && shouldShowFileInput() && (
                 <label
                   htmlFor={id}
                   className="flex items-center justify-center w-full p-3 border border-dashed border-gray-300 rounded-md cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-colors text-sm text-gray-600"
                 >
                   <UploadCloud className="w-4 h-4 mr-2" />
-                  Adicionar mais documentos ({currentValue.files.length}/5)
+                  Adicionar mais documentos ({currentValue.files.length}/{MAX_FILES_PER_FIELD})
                 </label>
               )}
             </div>
@@ -261,7 +264,9 @@ export const InputFile = ({
               <p className={`text-sm mb-1 ${errors[name] ? 'text-red-600' : 'text-gray-600'}`}>
                 Clique para enviar ou arraste
               </p>
-              <p className="text-xs text-gray-500">{accept.split(',').join(', ')} (Max. 5 documentos, 5MB cada)</p>
+              <p className="text-xs text-gray-500">
+                {accept.split(',').join(', ')} (Max. {MAX_FILES_PER_FIELD} documentos, 5MB cada)
+              </p>
             </label>
           ) : (
             <div className={`w-full p-4 border rounded-md text-center text-sm ${errors[name]
