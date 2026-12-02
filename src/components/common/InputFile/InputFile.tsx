@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 import { ExternalLink, Download } from 'lucide-react';
 import FileDropzone from '@/components/DragAndDrop';
+import { DEFAULT_MAX_FILES } from '@/hooks/useFileDrop';
 import {
   Select,
   SelectContent,
@@ -176,7 +177,7 @@ export const InputFile = ({
               label="Arraste os arquivos do Explorador de Arquivos para este campo"
               allowedExtensions={accept.split(',')}
               maxSizeMB={5}
-              maxFiles={5}
+              maxFiles={DEFAULT_MAX_FILES}
               multiple
               disabled={isFileInputDisabled()}
               onFilesChange={handleFilesChange}

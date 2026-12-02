@@ -1,6 +1,11 @@
 import { useRef, type CSSProperties } from 'react';
 import { FolderOpen, Minus } from 'lucide-react';
-import { DEFAULT_ALLOWED_EXTENSIONS, formatBytes, useFileDrop } from '../hooks/useFileDrop';
+import {
+  DEFAULT_ALLOWED_EXTENSIONS,
+  DEFAULT_MAX_FILES,
+  formatBytes,
+  useFileDrop,
+} from '../hooks/useFileDrop';
 import type { UseFileDropOptions } from '../hooks/useFileDrop';
 import { Button } from './ui/button';
 
@@ -28,7 +33,11 @@ export function FileDropzone({
     allowedLabel,
     maxSizeMB,
   } = useFileDrop({ ...options, disabled });
-  const { allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS, multiple = true } = options;
+  const {
+    allowedExtensions = DEFAULT_ALLOWED_EXTENSIONS,
+    maxFiles = DEFAULT_MAX_FILES,
+    multiple = true,
+  } = options;
   const accept = allowedExtensions.join(',');
 
   const zoneStyle: CSSProperties = {
@@ -61,7 +70,8 @@ export function FileDropzone({
       >
         <strong>{isDragging ? 'Solte os arquivos para anexar' : label}</strong>
         <small style={{ pointerEvents: 'none', color: '#6b7280' }}>
-          Formatos: {allowedLabel} · Tamanho máximo: {maxSizeMB} MB por arquivo
+          Formatos: {allowedLabel} · Tamanho máximo: {maxSizeMB} MB por arquivo · Limite:{' '}
+          {multiple ? maxFiles : 1} arquivos
         </small>
         <input
           ref={fileInputRef}

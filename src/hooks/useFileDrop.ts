@@ -3,7 +3,7 @@ import type { DragEvent } from 'react';
 
 export const DEFAULT_ALLOWED_EXTENSIONS = ['.txt', '.doc', '.docx', '.pdf'] as const;
 export const DEFAULT_MAX_SIZE_MB = 10; // limite médio para documentos escolares
-export const DEFAULT_MAX_FILES = 5;
+export const DEFAULT_MAX_FILES = 20;
 
 export type FileRejectionReason = 'type' | 'size' | 'empty' | 'duplicate' | 'limit';
 
