@@ -55,9 +55,9 @@ export const DialogCreateUser = ({ open, onOpenChange }: DialogCreateUserProps) 
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isFormValid, setIsFormValid] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+  const isFormValid = userSchema.safeParse(formData).success;
 
   const handleInputChange = (field: string, value: string | { name: string }) => {
     let newValue: unknown = value;
@@ -112,7 +112,6 @@ export const DialogCreateUser = ({ open, onOpenChange }: DialogCreateUserProps) 
             tipoAluno: '',
           });
           setErrors({});
-          setIsFormValid(false);
           setIsDirty(false);
         },
         onError: () => {
@@ -140,7 +139,6 @@ export const DialogCreateUser = ({ open, onOpenChange }: DialogCreateUserProps) 
     try {
       userSchema.parse(formData);
       setErrors({});
-      setIsFormValid(true);
     } catch (err) {
       if (err instanceof z.ZodError) {
         const newErrors: Record<string, string> = {};
@@ -150,7 +148,6 @@ export const DialogCreateUser = ({ open, onOpenChange }: DialogCreateUserProps) 
           }
         });
         setErrors(newErrors);
-        setIsFormValid(false);
       }
     }
   }, [formData, isDirty, touchedFields]);
@@ -167,7 +164,6 @@ export const DialogCreateUser = ({ open, onOpenChange }: DialogCreateUserProps) 
         tipoAluno: '',
       });
       setErrors({});
-      setIsFormValid(false);
       setIsDirty(false);
       setTouchedFields(new Set());
     }
