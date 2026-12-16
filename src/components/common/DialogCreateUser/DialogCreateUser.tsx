@@ -26,7 +26,9 @@ const userSchema = z
     roleName: z.enum(['ROLE_ADMIN', 'ROLE_USER'], {
       required_error: 'O perfil é obrigatório',
     }),
-    tipoAluno: z.enum(['ESCOLA_PARTICULAR', 'ESCOLA_GRATUITA']).optional(),
+    tipoAluno: z
+      .union([z.enum(['ESCOLA_PARTICULAR', 'ESCOLA_GRATUITA']), z.literal('')])
+      .optional(),
   })
   .refine(
     (data) => data.roleName !== 'ROLE_USER' || !!data.tipoAluno,
