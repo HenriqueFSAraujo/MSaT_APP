@@ -101,11 +101,13 @@ export function PostMultipleDocumentsData() {
       return uploadedDocuments;
     },
 
-    onSuccess: (_data, variables) => {
+    onSuccess: async (_data, variables) => {
       const userIds = new Set(variables.map((document) => document.userId));
-      userIds.forEach((userId) => {
-        queryClient.invalidateQueries({ queryKey: ['documents-list', userId] });
-      });
+      await Promise.all(
+        [...userIds].map((userId) =>
+          queryClient.invalidateQueries({ queryKey: ['documents-list', userId] }),
+        ),
+      );
     },
 
     onError: (error) => {
@@ -124,9 +126,9 @@ export function useDeleteDocument() {
       api.delete(`${Endpoints.Forms.Document_Data.delete}/${documentId}`, {
         headers: getAuthorizationHeaders(),
       }),
-    onSuccess: (_data, variables) => {
+    onSuccess: async (_data, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ['documents-list', variables.userId] });
       toast.success('Documento removido com sucesso!');
-      queryClient.invalidateQueries({ queryKey: ['documents-list', variables.userId] });
     },
     onError: (error) => {
       console.error('Erro ao remover documento:', error);
@@ -202,7 +204,7 @@ export function useAllDocumentsList(userId: number, documentTypes: string[]) {
   const isError = results.some(result => result.isError);
 
   const refetch = async () => {
-    await Promise.all(results.map(result => result.refetch()));
+    return Promise.all(results.map(result => result.refetch()));
   };
 
   return {

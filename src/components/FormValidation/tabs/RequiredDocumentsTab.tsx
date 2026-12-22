@@ -94,12 +94,14 @@ const renderEmptySection = () => (
 export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocument }: RequiredDocumentsTabProps) => {
     const userId = studentId ? parseInt(studentId, 10) : 0;
     const [isReviewingDocuments, setIsReviewingDocuments] = useState(false);
+    const [isRefreshingDocuments, setIsRefreshingDocuments] = useState(false);
     const { mutate: uploadDocuments, isPending: isUploading } = PostMultipleDocumentsData();
     const { mutate: deleteDocument, isPending: isDeletingDocument } = useDeleteDocument();
     const {
         data: documentsData,
         isLoading: isDocumentsLoading,
         isError: isDocumentsError,
+        refetch,
     } = useAllDocumentsList(userId, documentTypes);
 
     // Usar store Zustand
@@ -120,6 +122,48 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
     const getDocumentsByType = (documentType: string) => {
         if (!documentsData) return [];
         return documentsData.filter(doc => doc.documentType === documentType);
+    };
+
+    const handleRefreshDocuments = async (finishReview: boolean) => {
+        if (!userId) {
+            toast.error('Erro', 'ID do aluno não encontrado. Atualize a página e tente novamente.');
+            return;
+        }
+
+        setIsRefreshingDocuments(true);
+        try {
+            const results = await refetch();
+            const failedResult = results.find((result) => result.isError);
+            if (failedResult) {
+                throw failedResult.error ?? new Error('Não foi possível confirmar os documentos.');
+            }
+
+            if (finishReview) {
+                setIsReviewingDocuments(false);
+                toast.success('Revisão concluída', 'Os documentos foram atualizados e confirmados no servidor.');
+            } else {
+                toast.success('Documentos atualizados');
+            }
+        } catch (error) {
+            console.error('Erro ao atualizar documentos da revisão:', error);
+            toast.error(
+                finishReview ? 'Revisão não concluída' : 'Falha ao atualizar documentos',
+                finishReview
+                    ? 'Não foi possível confirmar os documentos no servidor. A revisão permanece aberta; tente novamente.'
+                    : 'Não foi possível atualizar a lista de documentos. Tente novamente.',
+            );
+        } finally {
+            setIsRefreshingDocuments(false);
+        }
+    };
+
+    const handleReviewModeToggle = () => {
+        if (isReviewingDocuments) {
+            void handleRefreshDocuments(true);
+            return;
+        }
+
+        setIsReviewingDocuments(true);
     };
 
     // Função para selecionar/deselecionar todos
@@ -248,11 +292,26 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                         )}
                         <Button
                             type="button"
-                            onClick={() => setIsReviewingDocuments((isReviewing) => !isReviewing)}
+                            onClick={handleReviewModeToggle}
                             variant={isReviewingDocuments ? 'default' : 'outline'}
-                            disabled={isLoading || isDocumentsError || isUploading || isDeletingDocument}
+                            disabled={
+                                isLoading ||
+                                (isDocumentsError && !isReviewingDocuments) ||
+                                isUploading ||
+                                isDeletingDocument ||
+                                isRefreshingDocuments
+                            }
                         >
-                            {isReviewingDocuments ? 'Concluir revisão' : 'Revisar documentos'}
+                            {isRefreshingDocuments ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Atualizando documentos...
+                                </>
+                            ) : isReviewingDocuments ? (
+                                'Concluir revisão'
+                            ) : (
+                                'Revisar documentos'
+                            )}
                         </Button>
                     </div>
                 </div>
@@ -262,13 +321,23 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                 {isReviewingDocuments && !isDocumentsError && (
                     <p className="mb-6 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                         A revisão é exclusiva da equipe administrativa. Remova o arquivo incorreto e envie o PDF
-                        corrigido na categoria adequada.
+                        corrigido na categoria adequada. As alterações são salvas no servidor na operação; ao concluir,
+                        a lista será recarregada para confirmar os documentos atualizados.
                     </p>
                 )}
                 {isDocumentsError ? (
-                    <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                        Não foi possível carregar os documentos. Atualize a página ou entre novamente no sistema.
-                    </p>
+                    <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        <p>Não foi possível carregar os documentos. Tente atualizar a lista.</p>
+                        <Button
+                            type="button"
+                            onClick={() => void handleRefreshDocuments(false)}
+                            disabled={isRefreshingDocuments || isUploading || isDeletingDocument}
+                            variant="outline"
+                            className="mt-3"
+                        >
+                            {isRefreshingDocuments ? 'Atualizando...' : 'Tentar novamente'}
+                        </Button>
+                    </div>
                 ) : isLoading ? (
                     <div className="flex flex-col items-center justify-center py-12">
                         <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-4" />
@@ -485,10 +554,10 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                     <div className="mt-6 flex justify-end">
                         <Button
                             type="button"
-                            onClick={() => setIsReviewingDocuments(false)}
-                            disabled={isUploading || isDeletingDocument}
+                            onClick={handleReviewModeToggle}
+                            disabled={isUploading || isDeletingDocument || isRefreshingDocuments}
                         >
-                            Concluir revisão
+                            {isRefreshingDocuments ? 'Atualizando documentos...' : 'Concluir revisão'}
                         </Button>
                     </div>
                 )}
