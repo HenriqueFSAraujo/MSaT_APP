@@ -213,6 +213,18 @@ const FormValidation = () => {
         return data;
     };
 
+    const mapPersonalData = (data: unknown) => {
+        if (!data || typeof data !== 'object') return null;
+
+        const apiData = data as Record<string, unknown>;
+        return {
+            ...apiData,
+            nationality: apiData.nationality ?? apiData.nacionalidade ?? null,
+            birthplace: apiData.birthplace ?? apiData.naturalidade ?? null,
+            race: apiData.race ?? apiData.cor ?? null,
+        };
+    };
+
     const mapConsentTermsData = (data: unknown) => {
         if (!data) return null;
 
@@ -251,7 +263,7 @@ const FormValidation = () => {
 
     const realFormData = {
         scholarship_info: mapScholarshipData(scholarshipData),
-        personal_data: personalData || null,
+        personal_data: mapPersonalData(personalData),
         parents_data: parentalData || null,
         address_info: addressData || null,
         family_composition: processFamilyComposition(familyCompositionData),
