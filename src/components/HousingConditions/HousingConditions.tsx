@@ -1,7 +1,6 @@
 import { RadioButtonGroup } from '@/components/common/RadioButtonGroup/RadioButtonGroup';
 import { UseHousingData } from '@/services/queries/forms/HousingData/getHousingData';
 import { HousingDataPayload, PostHousingData } from '@/services/queries/forms/index';
-import { useScholarshipFormStore } from '@/store/useScholarshipFormStore';
 import { toast } from '@/utils/toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
@@ -15,7 +14,6 @@ import { housingConditionsInfo, housingConditionsSchema } from './type/formData'
 type FormData = housingConditionsInfo;
 
 export const HousingConditions = ({ label }: { label: string }) => {
-  const { setFormData, formData } = useScholarshipFormStore();
   const { mutate: FormSubmit } = PostHousingData();
   const { id: StudentId } = useParams<{ id: string }>();
   const { data } = UseHousingData(Number(StudentId));
@@ -39,8 +37,6 @@ export const HousingConditions = ({ label }: { label: string }) => {
 
   const onSubmit = async (data: FormData) => {
     try {
-      // setFormData('housing_conditions', data);
-
       const payload: HousingDataPayload = {
         userId: Number(StudentId),
         ...data,

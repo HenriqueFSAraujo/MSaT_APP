@@ -4,15 +4,14 @@ import { ChevronLeft } from 'lucide-react';
 
 interface TabNavigationProps {
     currentTab: string;
-    form?: any;
     className?: string;
 }
 
-export const TabNavigation = ({ currentTab, form, className = "" }: TabNavigationProps) => {
+export const TabNavigation = ({ currentTab, className = "" }: TabNavigationProps) => {
     const {
         navigateToPreviousTab,
         canGoBack
-    } = useTabNavigation(currentTab, form);
+    } = useTabNavigation(currentTab);
 
     if (!canGoBack()) {
         return null;

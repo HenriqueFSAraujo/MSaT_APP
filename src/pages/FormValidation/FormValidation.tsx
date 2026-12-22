@@ -480,7 +480,6 @@ const FormValidation = () => {
 
             <div className="flex flex-1 shadow-2xl rounded-lg pb-6 bg-white mt-4 min-h-0">
                 <FormValidationSidebar
-                    validationStatus={validationStatus}
                     getValidationStatus={getValidationStatus}
                     getValidationBadge={getValidationBadge}
                     activeTab={activeTab}

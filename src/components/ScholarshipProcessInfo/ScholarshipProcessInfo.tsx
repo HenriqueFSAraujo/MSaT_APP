@@ -32,7 +32,7 @@ export function ScholarshipProcessInfo() {
     }
   });
 
-  const { navigateToNextTab } = useTabNavigation('scholarship_info', form);
+  const { navigateToNextTab } = useTabNavigation('scholarship_info');
 
   const {
     handleSubmit,

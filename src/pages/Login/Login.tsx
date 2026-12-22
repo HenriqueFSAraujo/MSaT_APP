@@ -53,7 +53,7 @@ export default function LoginPage() {
   useEffect(() => {
     localStorage.removeItem('token');
     setSelectedTab('scholarship_info');
-  }, []);
+  }, [setSelectedTab]);
 
   return (
     <div className="flex items-center bg-blue-300 justify-center min-h-screen px-4">

@@ -6,10 +6,9 @@ import { useState } from 'react';
 
 interface ProtectValidationChangesProps {
     children: React.ReactNode;
-    studentId: string | null;
 }
 
-export const ProtectValidationChanges = ({ children, studentId }: ProtectValidationChangesProps) => {
+export const ProtectValidationChanges = ({ children }: ProtectValidationChangesProps) => {
     const [showDialog, setShowDialog] = useState(false);
     const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
     const { hasChanges, reset } = useFormValidationStore();
@@ -51,11 +50,6 @@ export const ProtectValidationChanges = ({ children, studentId }: ProtectValidat
             pendingNavigation();
             setPendingNavigation(null);
         }
-    };
-
-    const handleCancel = () => {
-        setShowDialog(false);
-        setPendingNavigation(null);
     };
 
     return (

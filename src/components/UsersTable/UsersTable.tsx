@@ -13,7 +13,7 @@ import { User } from '@/services/queries/useGetUsers';
 import type { SortField, SortOrder } from '@/store/useUsersPaginationStore';
 import { formatCpf } from '@/utils/transformMasks';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp, ArrowDown, ChevronDown, ClipboardList, FilePenLine, Eye, Pencil } from 'lucide-react';
+import { ArrowUp, ArrowDown, ChevronDown, ClipboardList, Eye, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DialogChangeStatusUser } from '../common/DialogChangeStatusUser/DialogChangeStatusUser';
@@ -24,7 +24,6 @@ interface UsersTableProps {
   statusFilter?: string[];
   onStatusChange: (status: string) => void;
   generateOpinion: (studantId: number) => void;
-  goesForm: (studantId: number) => void;
   sortField: SortField;
   sortOrder: SortOrder;
   onSortChange: (field: SortField, order: SortOrder) => void;
@@ -88,7 +87,6 @@ export function UsersTable({
   statusFilter,
   onStatusChange,
   generateOpinion,
-  goesForm,
   sortField,
   sortOrder,
   onSortChange,
@@ -346,12 +344,14 @@ export function UsersTable({
           </AnimatePresence>
         </TableBody>
       </Table>
-      <DialogChangeStatusUser
-        status={UserStatus}
-        open={openStatusModal}
-        onOpenChange={setOpenStatusModal}
-        userId={selectedUserID}
-      />
+      {selectedUserID !== undefined && (
+        <DialogChangeStatusUser
+          status={UserStatus}
+          open={openStatusModal}
+          onOpenChange={setOpenStatusModal}
+          userId={selectedUserID}
+        />
+      )}
     </motion.div>
   );
 }

@@ -24,6 +24,8 @@ interface FileType {
     required?: boolean;
 }
 
+const EMPTY_FILES: FileData[] = [];
+
 interface MultipleInputFileProps {
     name: string;
     label: string;
@@ -53,7 +55,7 @@ export const MultipleInputFile = ({
     } = useFormContext();
 
     const [selectedType, setSelectedType] = useState<string>('');
-    const files: FileData[] = watch(name) || [];
+    const files: FileData[] = watch(name) ?? EMPTY_FILES;
 
     const progress = useMemo(() => {
         if (!fileTypes) return 100;
@@ -135,12 +137,6 @@ export const MultipleInputFile = ({
     const removeFile = (id: string) => {
         const updatedFiles = files.filter(f => f.id !== id);
         setValue(name, updatedFiles, { shouldValidate: true });
-    };
-
-    const getFileTypeLabel = (type?: string) => {
-        if (!type || !fileTypes) return '';
-        const fileType = fileTypes.find(t => t.value === type);
-        return fileType ? fileType.label : '';
     };
 
     return (

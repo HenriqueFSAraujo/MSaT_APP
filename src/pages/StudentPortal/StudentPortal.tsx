@@ -28,6 +28,8 @@ export default function StudentPortal() {
     if (firstLogin) {
       setChangePasswordModal(true);
     }
+  }, [firstLogin]);
+  useEffect(() => {
     useScholarshipFormStore.getState().clearFormData();
   }, []);
   const student = {

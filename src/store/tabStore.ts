@@ -64,7 +64,7 @@ export const useTabStore = create<TabStore>()(
       },
 
       markTabAsCompleted: (tab: string, userId?: string | null) => {
-        const { currentUserId, completedTabsByUserId } = get();
+        const { currentUserId } = get();
         const targetUserId = userId || currentUserId;
 
         if (!targetUserId) {
@@ -138,7 +138,7 @@ export const useTabStore = create<TabStore>()(
       },
 
       resetSpecificTab: (tab: string) => {
-        const { currentUserId, completedTabsByUserId } = get();
+        const { currentUserId } = get();
 
         if (!currentUserId) {
           set((state) => ({

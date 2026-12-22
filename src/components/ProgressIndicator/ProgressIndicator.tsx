@@ -1,5 +1,4 @@
 import { useTabStore } from '@/store/tabStore';
-import { CheckCircle, Circle } from 'lucide-react';
 
 const TABS = [
     { value: 'scholarship_info', label: 'Processo de Bolsa' },
@@ -13,7 +12,7 @@ const TABS = [
 ];
 
 export const ProgressIndicator = () => {
-    const { selectedTab, completedTabs } = useTabStore();
+    const { selectedTab } = useTabStore();
     const currentIndex = TABS.findIndex(t => t.value === selectedTab);
 
     return (

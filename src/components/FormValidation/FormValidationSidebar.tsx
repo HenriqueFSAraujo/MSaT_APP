@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge';
 import {
     Shield,
     User,
@@ -8,7 +7,6 @@ import {
 } from 'lucide-react';
 
 interface FormValidationSidebarProps {
-    validationStatus: Record<string, string>;
     getValidationStatus: (section: string) => string;
     getValidationBadge: (status: string, isActive?: boolean) => React.ReactNode;
     activeTab: string;
@@ -16,7 +14,6 @@ interface FormValidationSidebarProps {
 }
 
 export const FormValidationSidebar = ({
-    validationStatus,
     getValidationStatus,
     getValidationBadge,
     activeTab,

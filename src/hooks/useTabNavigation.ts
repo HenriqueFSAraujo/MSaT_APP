@@ -1,10 +1,7 @@
 import { useTabStore } from '@/store/tabStore';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
-export const useTabNavigation = (currentTab: string, form?: any) => {
+export const useTabNavigation = (currentTab: string) => {
     const {
-        selectedTab,
         setSelectedTab,
         markTabAsCompleted
     } = useTabStore();

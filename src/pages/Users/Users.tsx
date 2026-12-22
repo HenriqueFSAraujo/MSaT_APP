@@ -270,10 +270,6 @@ export default function UsuariosPage() {
     navigate(`/socioeconomic-report/${StudantId}`);
   };
 
-  const goesForm = (StudantId: number) => {
-    navigate(`/students-form/${StudantId}`);
-  };
-
   const filteredUsers = useMemo(() => {
     const searchableFields: (keyof User)[] = ['name', 'email', 'cpf'];
     const roleLabelToApi: Record<Role, string> = {
@@ -488,7 +484,6 @@ export default function UsuariosPage() {
                 statusFilter={status}
                 onStatusChange={toggleStatus}
                 generateOpinion={handleEditUser}
-                goesForm={goesForm}
                 sortField={sortField}
                 sortOrder={sortOrder}
                 onSortChange={(field, order) => {
@@ -512,7 +507,6 @@ export default function UsuariosPage() {
                       updateUrl({ page });
                     }}
                     itemsPerPage={itemsPerPage}
-                    totalItems={filteredUsers.length}
                     onItemsPerPageChange={(items) => {
                       setItemsPerPage(items);
                       setCurrentPage(1);

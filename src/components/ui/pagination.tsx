@@ -15,7 +15,6 @@ interface PaginationProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   itemsPerPage: number;
-  totalItems: number;
   onItemsPerPageChange: (items: number) => void;
 }
 
@@ -24,7 +23,6 @@ export function Pagination({
   totalPages,
   onPageChange,
   itemsPerPage,
-  totalItems,
   onItemsPerPageChange,
 }: PaginationProps) {
   const itemsPerPageOptions = [10, 25, 50];

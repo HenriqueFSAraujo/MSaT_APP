@@ -1,5 +1,5 @@
 import { cn } from '@/utils/utils';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useFormContext } from 'react-hook-form';
 import {
   FormDescription,
@@ -29,16 +29,16 @@ const FormTextarea = ({
   const { control } = useFormContext();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const autoResize = () => {
+  const autoResize = useCallback(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
     textarea.style.height = 'auto';
     textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
-  };
+  }, [maxHeight]);
 
   useEffect(() => {
     autoResize();
-  }, []);
+  }, [autoResize]);
 
   return (
     <FormField

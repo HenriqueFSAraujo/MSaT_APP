@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { useCreateUser } from '@/services/queries/useCreateUser';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useChangeStatusUser } from '@/services/queries/useChangeStatusUser';
 import { AnimatePresence, motion } from 'framer-motion';
 import { UserPlus } from 'lucide-react';
 
@@ -9,11 +8,11 @@ type DialogChangeStatusUserProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   status: boolean
-  userId?: number
+  userId: number;
 };
 
 export const DialogChangeStatusUser = ({ open, onOpenChange, status, userId }: DialogChangeStatusUserProps) => {
-  const { mutate: createUser } = useCreateUser();
+  const { mutate: changeStatus, isPending } = useChangeStatusUser();
 
   const statusMessage = {
     active: {
@@ -27,7 +26,10 @@ export const DialogChangeStatusUser = ({ open, onOpenChange, status, userId }: D
   }
 
   const handleSave = () => {
-    console.log('bom demais')
+    changeStatus(
+      { id: userId, isActive: !status },
+      { onSuccess: () => onOpenChange(false) },
+    );
   }
 
   const containerVariants = {
@@ -94,9 +96,9 @@ export const DialogChangeStatusUser = ({ open, onOpenChange, status, userId }: D
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.2 }}
                 >
-                  <Label className="text-sm font-medium">
+                  <DialogDescription className="text-sm font-medium text-foreground">
                     {status === true ? statusMessage.deactive.desc : statusMessage.active.desc}
-                  </Label>
+                  </DialogDescription>
                 </motion.div>
               </motion.div>
             </motion.div>
@@ -123,9 +125,10 @@ export const DialogChangeStatusUser = ({ open, onOpenChange, status, userId }: D
               >
                 <Button 
                   onClick={handleSave} 
+                  disabled={isPending}
                   className="px-6 bg-blue-600 hover:bg-blue-700"
                 >
-                  Alterar status
+                  {isPending ? 'Alterando...' : 'Alterar status'}
                 </Button>
               </motion.div>
             </motion.div>

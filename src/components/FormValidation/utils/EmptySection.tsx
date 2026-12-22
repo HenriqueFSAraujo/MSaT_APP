@@ -1,9 +1,5 @@
 import { XCircle } from 'lucide-react';
 
-interface EmptySectionProps {
-    title: string;
-}
-
 export const EmptySection = () => (
     <div className="flex flex-col items-center justify-center py-12 text-center">
         <div className="p-4 bg-gray-100 rounded-full mb-4">
