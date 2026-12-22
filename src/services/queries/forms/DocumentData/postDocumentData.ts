@@ -178,7 +178,13 @@ export function useAllDocumentsList(userId: number, documentTypes: string[]) {
         }));
       },
       enabled: !!userId,
-      retry: false,
+      retry: (failureCount: number, error: unknown) => {
+        if (failureCount >= 2) return false;
+        if (!axios.isAxiosError(error)) return false;
+
+        const status = error.response?.status;
+        return status === undefined || status === 408 || status === 429 || status >= 500;
+      },
       staleTime: 0,
       refetchOnMount: 'always' as const,
       refetchOnReconnect: true,
