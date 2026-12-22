@@ -1,5 +1,5 @@
 import { PostPersonalData, usePersonalData } from '@/services/queries/forms/index';
-import { useGetSchoolsByType } from '@/services/queries/schools';
+import { useGetSchoolById, useGetSchoolsByType } from '@/services/queries/schools';
 import { useTabStore } from '@/store/tabStore';
 import { useScholarshipFormStore } from '@/store/useScholarshipFormStore';
 import { getBirthplaceOptions, genderOptions, Nationality, raceOptions, YesOrNo } from '@/utils/optionsMock';
@@ -51,8 +51,13 @@ export const PersonalData = ({ label }: { label: string }) => {
   const { watch } = methods;
   const selectedNationality = watch('nationality');
   const selectedTipoEscola = watch('tipoEscola');
+  const selectedEscolaId = watch('escolaId');
 
-  const { data: schools = [] } = useGetSchoolsByType(selectedTipoEscola);
+  const schoolId = Number(selectedEscolaId);
+  const { data: selectedSchool } = useGetSchoolById(
+    Number.isInteger(schoolId) && schoolId > 0 ? schoolId : undefined
+  );
+  const { data: schools = [], isSuccess: schoolsLoaded } = useGetSchoolsByType(selectedTipoEscola);
   const schoolOptions = schools.map((school) => ({
     value: String(school.id),
     label: school.nome,
@@ -154,6 +159,12 @@ export const PersonalData = ({ label }: { label: string }) => {
   }, [formData.personal_data, methods]);
 
   useEffect(() => {
+    if (!selectedTipoEscola && selectedSchool?.tipo) {
+      methods.setValue('tipoEscola', selectedSchool.tipo, { shouldValidate: true });
+    }
+  }, [methods, selectedSchool?.tipo, selectedTipoEscola]);
+
+  useEffect(() => {
     if (selectedNationality) {
       const currentBirthplace = methods.getValues('birthplace');
       const newOptions = getBirthplaceOptions(selectedNationality);
@@ -165,14 +176,14 @@ export const PersonalData = ({ label }: { label: string }) => {
   }, [selectedNationality, methods]);
 
   useEffect(() => {
-    if (selectedTipoEscola) {
+    if (selectedTipoEscola && schoolsLoaded) {
       const currentEscolaId = methods.getValues('escolaId');
 
       if (currentEscolaId && !schoolOptions.some(option => option.value === currentEscolaId)) {
         methods.setValue('escolaId', '');
       }
     }
-  }, [selectedTipoEscola, schoolOptions, methods]);
+  }, [selectedTipoEscola, schoolOptions, schoolsLoaded, methods]);
 
   useEffect(() => {
     const { completedTabs } = useTabStore.getState();
