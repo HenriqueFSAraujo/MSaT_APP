@@ -12,7 +12,6 @@ type postPersonalDataPayload = {
     nacionalidade: string
     naturalidade: string
     cpfScholarship: string
-    cor: string
     phone: string
     gender: string
     dateBirth: string

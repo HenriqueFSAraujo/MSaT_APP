@@ -2,7 +2,7 @@ import { PostPersonalData, usePersonalData } from '@/services/queries/forms/inde
 import { useGetSchoolById, useGetSchoolsByType } from '@/services/queries/schools';
 import { useTabStore } from '@/store/tabStore';
 import { useScholarshipFormStore } from '@/store/useScholarshipFormStore';
-import { getBirthplaceOptions, genderOptions, Nationality, raceOptions, YesOrNo } from '@/utils/optionsMock';
+import { getBirthplaceOptions, genderOptions, Nationality, YesOrNo } from '@/utils/optionsMock';
 import { TabNavigation } from '@/components/TabNavigation/TabNavigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -18,17 +18,15 @@ import { personalDataSchema, PersonalDataType } from './type/formData';
 
 type PersonalDataResponse = Omit<
   Partial<PersonalDataType>,
-  'email' | 'rg' | 'cpfScholarship' | 'nationality' | 'birthplace' | 'race' | 'educacenso'
+  'email' | 'rg' | 'cpfScholarship' | 'nationality' | 'birthplace' | 'educacenso'
 > & {
   email?: string | null;
   rg?: string | null;
   cpfScholarship?: string | null;
   nationality?: string | null;
   birthplace?: string | null;
-  race?: string | null;
   nacionalidade?: string | null;
   naturalidade?: string | null;
-  cor?: string | null;
   educacenso?: string | null;
   educasenso?: string | null;
 };
@@ -51,7 +49,6 @@ export const PersonalData = ({ label }: { label: string }) => {
       rg: '',
       nationality: '',
       birthplace: '',
-      race: '',
       phone: '',
       gender: '',
       dateBirth: undefined,
@@ -113,7 +110,6 @@ export const PersonalData = ({ label }: { label: string }) => {
         cpfScholarship: apiData.cpfScholarship ?? '',
         nationality: apiData.nationality ?? apiData.nacionalidade ?? '',
         birthplace: apiData.birthplace ?? apiData.naturalidade ?? '',
-        race: apiData.race ?? apiData.cor ?? '',
         educacenso: apiData.educacenso ?? apiData.educasenso ?? '',
       };
 
@@ -140,7 +136,6 @@ export const PersonalData = ({ label }: { label: string }) => {
       const hasAllRequiredFields =
         formData.nationality &&
         formData.birthplace &&
-        formData.race &&
         formData.tipoEscola &&
         formData.escolaId;
 
@@ -188,7 +183,6 @@ export const PersonalData = ({ label }: { label: string }) => {
       watchedValues.cpf &&
       watchedValues.nationality &&
       watchedValues.birthplace &&
-      watchedValues.race &&
       watchedValues.phone &&
       watchedValues.gender &&
       watchedValues.dateBirth &&
@@ -209,7 +203,6 @@ export const PersonalData = ({ label }: { label: string }) => {
       formValues.cpf &&
       formValues.nationality &&
       formValues.birthplace &&
-      formValues.race &&
       formValues.phone &&
       formValues.gender &&
       formValues.dateBirth &&
@@ -264,7 +257,6 @@ export const PersonalData = ({ label }: { label: string }) => {
         rg: formValues.rg ?? '',
         nacionalidade: formValues.nationality ?? '',
         naturalidade: formValues.birthplace ?? '',
-        cor: formValues.race ?? '',
         cpfScholarship: formValues.cpfScholarship ?? '',
         phone: formValues.phone,
         gender: formValues.gender,
@@ -333,14 +325,6 @@ export const PersonalData = ({ label }: { label: string }) => {
                   options={birthplaceOptions}
                   error={errors.birthplace?.message}
                   disabled={!selectedNationality}
-                />
-                <FormSelect
-                  name="race"
-                  label="Raça/Cor do(a) candidato(a)"
-                  required
-                  description="Selecione uma das opções abaixo."
-                  options={raceOptions}
-                  error={errors.race?.message}
                 />
                 <FormSelect
                   name="gender"

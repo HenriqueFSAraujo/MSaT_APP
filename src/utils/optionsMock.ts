@@ -221,14 +221,6 @@ export const getBirthplaceOptions = (nationality: string) => {
 // Manter compatibilidade com código existente
 export const Birthplace = BrazilianStates;
 
-export const raceOptions = [
-  { value: 'branco', label: 'Branco' },
-  { value: 'preto', label: 'Preto' },
-  { value: 'pardo', label: 'Pardo' },
-  { value: 'amarelo', label: 'Amarelo' },
-  { value: 'indigena', label: 'Indígena' },
-  { value: 'outro', label: 'Outro' },
-];
 export const maritalStatusOptions = [
   { value: 'S', label: 'Solteiro' },
   { value: 'C', label: 'Casado' },

@@ -8,7 +8,6 @@ export const personalDataSchema = z.object({
   rg: z.string().optional(),
   nationality: z.string().min(1, 'Nacionalidade é obrigatória'),
   birthplace: z.string().min(1, 'Naturalidade é obrigatória'),
-  race: z.string().min(1, 'Raça/Cor é obrigatória'),
   phone: z.string().min(1, 'Celular é obrigatório'),
   gender: z.string().min(1, 'Gênero é obrigatório'),
   cpfScholarship: z.string().optional(),

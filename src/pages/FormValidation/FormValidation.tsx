@@ -221,7 +221,6 @@ const FormValidation = () => {
             ...apiData,
             nationality: apiData.nationality ?? apiData.nacionalidade ?? null,
             birthplace: apiData.birthplace ?? apiData.naturalidade ?? null,
-            race: apiData.race ?? apiData.cor ?? null,
         };
     };
 
@@ -287,7 +286,6 @@ const FormValidation = () => {
             rg: '123456789',
             nationality: 'Brasileira',
             birthplace: 'São Paulo',
-            race: 'Pardo',
             phone: '11999999999',
             gender: 'Masculino',
             cpfScholarship: '12345678901',

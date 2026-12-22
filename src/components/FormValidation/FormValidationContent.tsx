@@ -407,10 +407,6 @@ export const FormValidationContent = ({
                                             value={formDataTyped.personal_data.birthplace}
                                         />
                                         <FieldDisplay
-                                            label="Raça/Cor"
-                                            value={formDataTyped.personal_data.race}
-                                        />
-                                        <FieldDisplay
                                             label="Gênero"
                                             value={formDataTyped.personal_data.gender}
                                             fieldType="gender"
