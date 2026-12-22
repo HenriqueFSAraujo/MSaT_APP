@@ -165,41 +165,16 @@ export const DocumentData = ({ label }: { label: string }) => {
             <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               Não foi possível carregar os documentos. Atualize a página ou entre novamente no sistema.
             </p>
-          ) : hasSavedDocuments ? (
-            <div className="flex flex-col items-center gap-4 rounded-lg border border-blue-200 bg-blue-50 p-6 text-center">
-              <p className="text-gray-700">
-                Você já enviou {documentsList.length} documento(s). Após o envio, somente a equipe
-                administrativa pode revisar ou corrigir os documentos. Entre em contato com a escola
-                se identificar algum erro.
-              </p>
-              <div className="w-full space-y-2 text-left">
-                {documentsList.map((doc, index) => (
-                  <div
-                    key={doc.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-blue-100 bg-white p-3"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <FileText className="h-4 w-4 flex-shrink-0 text-blue-600" />
-                      <span className="truncate text-sm text-gray-700">
-                        {doc.nomeArquivo || doc.fileName || `Documento ${index + 1}`}
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleViewDocument(doc.id, doc.documentType || '')}
-                      className="h-8 px-3 text-blue-600 hover:bg-blue-50 hover:text-blue-800"
-                    >
-                      <Eye className="mr-2 h-4 w-4" />
-                      Visualizar
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </div>
           ) : (
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
+              {hasSavedDocuments && (
+                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+                  Você já enviou {documentsList.length} documento(s). Os arquivos enviados continuam
+                  organizados nos respectivos blocos abaixo. Você ainda pode enviar documentos em
+                  categorias sem arquivo; para substituir ou corrigir um arquivo já enviado, fale com a
+                  equipe administrativa.
+                </div>
+              )}
               <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
               {DOCUMENT_GROUPS.flat().map(
                 ({
@@ -211,52 +186,89 @@ export const DocumentData = ({ label }: { label: string }) => {
                   openLink,
                   downloadLabel,
                   downloadLink,
-                }) => (
-                  <div
-                    key={name}
-                    className={`flex h-full flex-col rounded-lg border-2 p-4 transition-colors ${
-                      hasValidFile(name as keyof FormValues)
-                        ? 'border-green-300 bg-green-50'
-                        : 'border-gray-300 hover:border-blue-500 hover:bg-blue-50'
-                    }`}
-                  >
-                    <div className="mb-3 flex items-center justify-between">
-                      <h3 className="font-medium text-gray-800">{label}</h3>
-                      {hasValidFile(name as keyof FormValues) ? (
-                        <CheckCircle2 className="h-5 w-5 text-green-500" />
-                      ) : null}
+                }) => {
+                  const savedDocuments = getDocumentsByType(name);
+
+                  return (
+                    <div
+                      key={name}
+                      className={`flex h-full flex-col rounded-lg border-2 p-4 transition-colors ${
+                        hasValidFile(name as keyof FormValues)
+                          ? 'border-green-300 bg-green-50'
+                          : 'border-gray-300 hover:border-blue-500 hover:bg-blue-50'
+                      }`}
+                    >
+                      <div className="mb-3 flex items-center justify-between">
+                        <h3 className="font-medium text-gray-800">{label}</h3>
+                        {hasValidFile(name as keyof FormValues) ? (
+                          <CheckCircle2 className="h-5 w-5 text-green-500" />
+                        ) : null}
+                      </div>
+
+                      <InputFile
+                        name={name}
+                        id={`file-input-${name}`}
+                        accept=".pdf"
+                        maxSizeMB={5}
+                        disabled={
+                          formValues[name as keyof FormValues] === 'Não possui' ||
+                          isLoadingDocuments ||
+                          isDocumentsError ||
+                          savedDocuments.length > 0
+                        }
+                        selectOptions={options}
+                        description={desc}
+                        linkLabel={linkLabel}
+                        openLink={openLink}
+                        downloadLabel={downloadLabel}
+                        downloadLink={downloadLink}
+                        existingFilesCount={savedDocuments.length}
+                      />
+
+                      {savedDocuments.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          {savedDocuments.map((doc, index) => (
+                          <div
+                            key={doc.id}
+                            className="flex items-center justify-between gap-2 rounded-md border border-green-200 bg-white p-2"
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              <FileText className="h-4 w-4 flex-shrink-0 text-green-600" />
+                              <span className="truncate text-sm text-gray-700">
+                                {doc.nomeArquivo || doc.fileName || `Documento ${index + 1}`}
+                              </span>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleViewDocument(doc.id, name)}
+                              className="h-7 px-2 text-blue-600 hover:bg-blue-50 hover:text-blue-800"
+                              title="Visualizar documento"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          ))}
+                        </div>
+                      )}
+
                     </div>
-
-                    <InputFile
-                      name={name}
-                      id={`file-input-${name}`}
-                      accept=".pdf"
-                      maxSizeMB={5}
-                      disabled={
-                        formValues[name as keyof FormValues] === 'Não possui' ||
-                        isLoadingDocuments ||
-                        isDocumentsError
-                      }
-                      selectOptions={options}
-                      description={desc}
-                      linkLabel={linkLabel}
-                      openLink={openLink}
-                      downloadLabel={downloadLabel}
-                      downloadLink={downloadLink}
-                      existingFilesCount={getDocumentsByType(name).length}
-                    />
-
-                  </div>
-                ),
+                  );
+                },
               )}
               </div>
               <div className="flex w-full justify-end">
                 <Button
                   type="submit"
-                  disabled={isUploading || isDocumentsError}
+                  disabled={isUploading || isLoadingDocuments || isDocumentsError}
                   className="mt-4 w-35 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isUploading ? 'Enviando...' : 'Salvar e continuar'}
+                  {isUploading
+                    ? 'Enviando...'
+                    : isLoadingDocuments
+                      ? 'Carregando documentos...'
+                      : 'Salvar e continuar'}
                 </Button>
               </div>
             </form>
