@@ -9,6 +9,7 @@ import {
     useAllDocumentsList,
     useDeleteDocument,
 } from '@/services/queries/forms/DocumentData';
+import { DEFAULT_MAX_FILES } from '@/hooks/useFileDrop';
 import { useFormValidationStore } from '@/store/formValidationStore';
 import { toast } from '@/utils/toast';
 
@@ -315,12 +316,12 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                                                 type="file"
                                                 accept=".pdf,application/pdf"
                                                 onChange={(event) => handleUploadDocument(docType, event)}
-                                                disabled={isUploading || isDeletingDocument || docs.length >= 5}
+                                                disabled={isUploading || isDeletingDocument || docs.length >= DEFAULT_MAX_FILES}
                                                 className="mt-2 block w-full rounded-md border border-gray-300 bg-white p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
                                             />
-                                            {docs.length >= 5 && (
+                                            {docs.length >= DEFAULT_MAX_FILES && (
                                                 <span className="mt-1 block text-xs text-gray-500">
-                                                    Limite de 5 arquivos nesta categoria. Remova um arquivo antes de enviar outro.
+                                                    Limite de {DEFAULT_MAX_FILES} arquivos nesta categoria. Remova um arquivo antes de enviar outro.
                                                 </span>
                                             )}
                                         </label>
