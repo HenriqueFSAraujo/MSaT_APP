@@ -190,7 +190,7 @@ Cada formulário (`PersonalData`, `ParentalData`, `AddressResidence`, etc.) cham
 |---|---|
 | F9 | `VITE_API_URL` no `.env` aponta direto para produção — sem fallback para dev/local |
 | F10 | Token JWT em `localStorage` — vulnerável a XSS. Idealmente cookie httpOnly |
-| F11 | Sem refresh token — token expira em 10min (ver backend) e usuário é deslogado abruptamente |
+| F11 | Sem refresh token — o JWT de acesso agora expira em 10 horas (ver backend); usuários ainda podem ser deslogados ao expirar |
 
 ### 6.3 Estrutura
 
@@ -285,6 +285,15 @@ Na **tabela de usuários** (`UsersTable.tsx`), o `tipoAluno` aparece como badge 
 
 - A tela administrativa de validação permite remover um PDF incorreto e enviar um substituto na categoria correta.
 - O formulário do aluno permanece somente para envio inicial e consulta dos documentos já salvos; revisão e exclusão são exclusivas de administradores.
+- Na aba “Docs Necessários”, os blocos individuais e os arquivos associados a cada categoria permanecem visíveis após o envio.
+- O aluno ainda pode enviar arquivos em categorias vazias; categorias com documentos salvos ficam bloqueadas para evitar substituição pelo próprio aluno.
+- O limite do front é de 50 arquivos por categoria, alinhado ao limite de upload do backend.
+
+### 2026-12-22 — Correções de persistência dos dados pessoais
+
+- Corrigida a gravação dos campos pessoais alinhando o payload à API (`nacionalidade`/`naturalidade`) e normalizando os nomes recebidos na ficha de validação.
+- Removido o reset recorrente do formulário pelo rascunho; valores opcionais nulos e as variantes de `Educacenso` são normalizados. A escola existente não é apagada enquanto as opções carregam.
+- Raça/cor removida do formulário, das validações obrigatórias, do payload e da ficha de visualização. A coluna histórica do backend foi preservada.
 
 ### 2026-05-27 — Feature `tipoAluno` (sincronizada com backend)
 
