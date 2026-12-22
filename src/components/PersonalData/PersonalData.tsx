@@ -16,6 +16,17 @@ import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { personalDataSchema, PersonalDataType } from './type/formData';
 
+type PersonalDataResponse = Omit<
+  Partial<PersonalDataType>,
+  'email' | 'rg' | 'cpfScholarship' | 'educacenso'
+> & {
+  email?: string | null;
+  rg?: string | null;
+  cpfScholarship?: string | null;
+  educacenso?: string | null;
+  educasenso?: string | null;
+};
+
 export const PersonalData = ({ label }: { label: string }) => {
   const { setFormData, formData } = useScholarshipFormStore();
   const setSelectedTab = useTabStore((state) => state.setSelectedTab);
@@ -87,9 +98,14 @@ export const PersonalData = ({ label }: { label: string }) => {
 
   useEffect(() => {
     if (data && !hasLoadedFromAPI) {
+      const apiData = data as PersonalDataResponse;
       const formData = {
         ...methods.getValues(),
-        ...(data as Partial<PersonalDataType>),
+        ...apiData,
+        email: apiData.email ?? '',
+        rg: apiData.rg ?? '',
+        cpfScholarship: apiData.cpfScholarship ?? '',
+        educacenso: apiData.educacenso ?? apiData.educasenso ?? '',
       };
 
       if (formData.escolaId !== undefined && formData.escolaId !== null) {
@@ -127,36 +143,6 @@ export const PersonalData = ({ label }: { label: string }) => {
       setHasLoadedFromAPI(true);
     }
   }, [data, methods, hasLoadedFromAPI, resetSpecificTab]);
-
-  useEffect(() => {
-    if (formData.personal_data) {
-      const storeData = formData.personal_data;
-      const currentValues = methods.getValues();
-
-      if (storeData.dateBirth && typeof storeData.dateBirth === 'string') {
-        if (!storeData.dateBirth.includes('/')) {
-          const parts = storeData.dateBirth.split('T')[0].split('-');
-          if (parts.length === 3) {
-            const [year, month, day] = parts;
-            storeData.dateBirth = `${day}/${month}/${year}`;
-          } else {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { dateBirth, ...storeDataWithoutDate } = storeData;
-            methods.reset({
-              ...currentValues,
-              ...storeDataWithoutDate,
-            });
-            return;
-          }
-        }
-      }
-
-      methods.reset({
-        ...currentValues,
-        ...storeData,
-      });
-    }
-  }, [formData.personal_data, methods]);
 
   useEffect(() => {
     if (!selectedTipoEscola && selectedSchool?.tipo) {
