@@ -18,11 +18,17 @@ import { personalDataSchema, PersonalDataType } from './type/formData';
 
 type PersonalDataResponse = Omit<
   Partial<PersonalDataType>,
-  'email' | 'rg' | 'cpfScholarship' | 'educacenso'
+  'email' | 'rg' | 'cpfScholarship' | 'nationality' | 'birthplace' | 'race' | 'educacenso'
 > & {
   email?: string | null;
   rg?: string | null;
   cpfScholarship?: string | null;
+  nationality?: string | null;
+  birthplace?: string | null;
+  race?: string | null;
+  nacionalidade?: string | null;
+  naturalidade?: string | null;
+  cor?: string | null;
   educacenso?: string | null;
   educasenso?: string | null;
 };
@@ -105,6 +111,9 @@ export const PersonalData = ({ label }: { label: string }) => {
         email: apiData.email ?? '',
         rg: apiData.rg ?? '',
         cpfScholarship: apiData.cpfScholarship ?? '',
+        nationality: apiData.nationality ?? apiData.nacionalidade ?? '',
+        birthplace: apiData.birthplace ?? apiData.naturalidade ?? '',
+        race: apiData.race ?? apiData.cor ?? '',
         educacenso: apiData.educacenso ?? apiData.educasenso ?? '',
       };
 
@@ -253,9 +262,9 @@ export const PersonalData = ({ label }: { label: string }) => {
         email: formValues.email,
         cpf: formValues.cpf,
         rg: formValues.rg ?? '',
-        nationality: formValues.nationality ?? '',
-        birthplace: formValues.birthplace ?? '',
-        race: formValues.race ?? '',
+        nacionalidade: formValues.nationality ?? '',
+        naturalidade: formValues.birthplace ?? '',
+        cor: formValues.race ?? '',
         cpfScholarship: formValues.cpfScholarship ?? '',
         phone: formValues.phone,
         gender: formValues.gender,

@@ -9,10 +9,10 @@ type postPersonalDataPayload = {
     email: string
     cpf: string
     rg: string
-    nationality: string
-    birthplace: string
+    nacionalidade: string
+    naturalidade: string
     cpfScholarship: string
-    race: string
+    cor: string
     phone: string
     gender: string
     dateBirth: string
