@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { useForm, FormProvider, FieldValues } from 'react-hook-form';
 import { InputFile } from '../common/InputFile/InputFile';
-import { CheckCircle2, Download, Eye, FileText, Minus } from 'lucide-react';
+import { CheckCircle2, Download, Eye, FileText } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { DOCUMENT_GROUPS, FormValues } from './form.ds';
@@ -13,7 +12,6 @@ import {
   DocumentUploadPayload,
   useAllDocumentsList,
   useViewDocument,
-  useDeleteDocument,
 } from '@/services/queries/forms/DocumentData';
 
 // Todos os tipos de documentos disponíveis
@@ -23,8 +21,6 @@ export const DocumentData = ({ label }: { label: string }) => {
   const { id: StudentId } = useParams<{ id: string }>();
 
   const { mutate: uploadDocuments, isPending: isUploading } = PostMultipleDocumentsData();
-  const { mutate: deleteDocument, isPending: isDeletingDocument } = useDeleteDocument();
-  const [isReviewingDocuments, setIsReviewingDocuments] = useState(false);
   const {
     data: documentsList,
     isLoading: isLoadingDocuments,
@@ -120,14 +116,8 @@ export const DocumentData = ({ label }: { label: string }) => {
         markTabAsCompleted('required_documents', StudentId);
         setSelectedTab('property_relations');
       };
-      const isReviewing = isReviewingDocuments || hasSavedDocuments;
 
       if (documentsToUpload.length === 0) {
-        if (isReviewing) {
-          toast.success('Revisão concluída', 'As alterações nos documentos foram salvas.');
-          setIsReviewingDocuments(false);
-          return;
-        }
         toast.success('Etapa concluída', 'Você pode continuar sem enviar documentos.');
         completeStep();
         return;
@@ -137,11 +127,7 @@ export const DocumentData = ({ label }: { label: string }) => {
         onSuccess: () => {
           toast.success('Sucesso!', 'Documentos enviados com sucesso!');
           refetchDocuments();
-          if (isReviewing) {
-            setIsReviewingDocuments(false);
-          } else {
-            completeStep();
-          }
+          completeStep();
         },
         onError: () => {
           toast.error('Erro no envio', 'Ocorreu um erro ao processar os documentos. Tente novamente.');
@@ -163,20 +149,6 @@ export const DocumentData = ({ label }: { label: string }) => {
     });
   };
 
-  const handleDeleteDocument = (documentId: number, fileName: string) => {
-    if (!StudentId) {
-      toast.error('Erro', 'ID do aluno não encontrado. Atualize a página e tente novamente.');
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `Deseja remover "${fileName}"? O arquivo será excluído e precisará ser selecionado novamente no bloco correto.`,
-    );
-    if (!confirmed) return;
-
-    deleteDocument({ documentId, userId: Number(StudentId) });
-  };
-
   return (
     <FormProvider {...methods}>
       <Card>
@@ -196,24 +168,41 @@ export const DocumentData = ({ label }: { label: string }) => {
             <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               Não foi possível carregar os documentos. Atualize a página ou entre novamente no sistema.
             </p>
-          ) : hasSavedDocuments && !isReviewingDocuments ? (
+          ) : hasSavedDocuments ? (
             <div className="flex flex-col items-center gap-4 rounded-lg border border-blue-200 bg-blue-50 p-6 text-center">
               <p className="text-gray-700">
-                Você já enviou {documentsList.length} documento(s). Se algum estiver no bloco incorreto,
-                abra a revisão para removê-lo e enviá-lo novamente na categoria correta.
+                Você já enviou {documentsList.length} documento(s). Após o envio, somente a equipe
+                administrativa pode revisar ou corrigir os documentos. Entre em contato com a escola
+                se identificar algum erro.
               </p>
-              <Button type="button" onClick={() => setIsReviewingDocuments(true)}>
-                Revisar documentos
-              </Button>
+              <div className="w-full space-y-2 text-left">
+                {documentsList.map((doc, index) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between gap-3 rounded-md border border-blue-100 bg-white p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <FileText className="h-4 w-4 flex-shrink-0 text-blue-600" />
+                      <span className="truncate text-sm text-gray-700">
+                        {doc.nomeArquivo || doc.fileName || `Documento ${index + 1}`}
+                      </span>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleViewDocument(doc.id, doc.documentType || '')}
+                      className="h-8 px-3 text-blue-600 hover:bg-blue-50 hover:text-blue-800"
+                    >
+                      <Eye className="mr-2 h-4 w-4" />
+                      Visualizar
+                    </Button>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
-              {isReviewingDocuments && (
-                <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                  Para corrigir a categoria de um arquivo, remova-o pela seta vermelha e selecione-o novamente
-                  no bloco correto. A remoção será confirmada antes de excluir o arquivo salvo.
-                </p>
-              )}
               <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
               {DOCUMENT_GROUPS.flat().map(
                 ({
@@ -248,8 +237,7 @@ export const DocumentData = ({ label }: { label: string }) => {
                       disabled={
                         formValues[name as keyof FormValues] === 'Não possui' ||
                         isLoadingDocuments ||
-                        isDocumentsError ||
-                        isDeletingDocument
+                        isDocumentsError
                       }
                       selectOptions={options}
                       description={desc}
@@ -260,57 +248,6 @@ export const DocumentData = ({ label }: { label: string }) => {
                       existingFilesCount={getDocumentsByType(name).length}
                     />
 
-                    {getDocumentsByType(name).length > 0 && (
-                      <div className="mt-3 border-t border-gray-200 pt-3">
-                        <p className="mb-2 text-xs font-medium text-gray-600">
-                          Documentos enviados ({getDocumentsByType(name).length}):
-                        </p>
-                        <div className="space-y-2">
-                          {getDocumentsByType(name).map((doc, idx) => (
-                            <div
-                              key={doc.id}
-                              className="flex items-center justify-between rounded-md bg-gray-50 p-2"
-                            >
-                              <div className="flex min-w-0 flex-1 items-center gap-2">
-                                <FileText className="h-4 w-4 flex-shrink-0 text-blue-600" />
-                                <span className="truncate text-xs text-gray-700">
-                                  {doc.nomeArquivo || doc.fileName || `Documento ${idx + 1}`}
-                                </span>
-                              </div>
-                              <div className="flex items-center">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleViewDocument(doc.id, name)}
-                                  className="h-7 px-2 text-blue-600 hover:bg-blue-50 hover:text-blue-800"
-                                  title="Visualizar documento"
-                                >
-                                  <Eye className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() =>
-                                    handleDeleteDocument(
-                                      doc.id,
-                                      doc.nomeArquivo || doc.fileName || `Documento ${idx + 1}`,
-                                    )
-                                  }
-                                  disabled={isDeletingDocument}
-                                  className="h-7 px-2 text-red-600 hover:bg-red-50 hover:text-red-700"
-                                  title="Remover documento salvo"
-                                  aria-label={`Remover ${doc.nomeArquivo || doc.fileName || `Documento ${idx + 1}`}`}
-                                >
-                                  <Minus className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 ),
               )}
@@ -318,14 +255,10 @@ export const DocumentData = ({ label }: { label: string }) => {
               <div className="flex w-full justify-end">
                 <Button
                   type="submit"
-                  disabled={isUploading || isDeletingDocument || isDocumentsError}
+                  disabled={isUploading || isDocumentsError}
                   className="mt-4 w-35 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isUploading
-                    ? 'Enviando...'
-                    : isReviewingDocuments || hasSavedDocuments
-                      ? 'Salvar alterações'
-                      : 'Salvar e continuar'}
+                  {isUploading ? 'Enviando...' : 'Salvar e continuar'}
                 </Button>
               </div>
             </form>

@@ -281,6 +281,11 @@ Na **tabela de usuários** (`UsersTable.tsx`), o `tipoAluno` aparece como badge 
 
 ## 10. Histórico de mudanças aplicadas
 
+### 2026-12-22 — Revisão de documentos exclusiva para ADMIN
+
+- A tela administrativa de validação permite remover um PDF incorreto e enviar um substituto na categoria correta.
+- O formulário do aluno permanece somente para envio inicial e consulta dos documentos já salvos; revisão e exclusão são exclusivas de administradores.
+
 ### 2026-05-27 — Feature `tipoAluno` (sincronizada com backend)
 
 - **`services/queries/useCreateUser.ts`**: tipo `TipoAluno` exportado; `CreateUserPayload.tipoAluno` adicionado

@@ -1,9 +1,16 @@
+import { useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { CheckCircle2, Eye, FileText, Download, X, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { CheckCircle2, Eye, FileText, Download, X, Minus, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useAllDocumentsList } from '@/services/queries/forms/DocumentData';
+import {
+    PostMultipleDocumentsData,
+    useAllDocumentsList,
+    useDeleteDocument,
+} from '@/services/queries/forms/DocumentData';
 import { useFormValidationStore } from '@/store/formValidationStore';
+import { toast } from '@/utils/toast';
 
 interface RequiredDocumentsTabProps {
     studentId: string | null;
@@ -57,17 +64,12 @@ const documentTypes = [
 const getFriendlyDocumentName = (doc: { documentType?: string; nomeArquivo?: string; fileName?: string }, index?: number) => {
     let name = '';
 
-    // Sempre usar o label traduzido baseado no documentType
-    if (doc.documentType && documentLabels[doc.documentType]) {
+    if (doc.nomeArquivo || doc.fileName) {
+        name = doc.nomeArquivo || doc.fileName || 'Documento';
+    } else if (doc.documentType && documentLabels[doc.documentType]) {
         name = documentLabels[doc.documentType];
-    }
-    // Se não tiver documentType, usar nome personalizado se existir
-    else if (doc.nomeArquivo) {
-        name = doc.nomeArquivo;
-    }
-    // Senão, usar o nome do arquivo original ou Documento genérico
-    else {
-        name = doc.fileName || 'Documento';
+    } else {
+        name = 'Documento';
     }
 
     // Adicionar contador se fornecido
@@ -90,6 +92,9 @@ const renderEmptySection = () => (
 
 export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocument }: RequiredDocumentsTabProps) => {
     const userId = studentId ? parseInt(studentId, 10) : 0;
+    const [isReviewingDocuments, setIsReviewingDocuments] = useState(false);
+    const { mutate: uploadDocuments, isPending: isUploading } = PostMultipleDocumentsData();
+    const { mutate: deleteDocument, isPending: isDeletingDocument } = useDeleteDocument();
     const {
         data: documentsData,
         isLoading: isDocumentsLoading,
@@ -167,6 +172,54 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
         });
     };
 
+    const handleUploadDocument = (documentType: string, event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = '';
+        if (!file) return;
+
+        if (!userId) {
+            toast.error('Erro', 'ID do aluno não encontrado. Atualize a página e tente novamente.');
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error('Arquivo muito grande', 'O PDF deve ter no máximo 5 MB.');
+            return;
+        }
+
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+            toast.error('Formato inválido', 'Selecione um arquivo PDF.');
+            return;
+        }
+
+        uploadDocuments([{ file, userId, documentType }], {
+            onSuccess: () => {
+                toast.success('Documento atualizado', `O arquivo foi enviado para "${documentLabels[documentType]}".`);
+            },
+        });
+    };
+
+    const handleDeleteDocument = (documentId: number, fileName: string) => {
+        if (!userId) {
+            toast.error('Erro', 'ID do aluno não encontrado. Atualize a página e tente novamente.');
+            return;
+        }
+
+        if (!window.confirm(`Deseja excluir "${fileName}"? Esta ação não pode ser desfeita.`)) return;
+
+        deleteDocument(
+            { documentId, userId },
+            {
+                onSuccess: () => {
+                    setSelectedDocuments(selectedDocuments.filter((id) => id !== documentId));
+                    const nextIndices = new Map(documentIndices);
+                    nextIndices.delete(documentId);
+                    setDocumentIndices(nextIndices);
+                },
+            },
+        );
+    };
+
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
             <div className="p-6 border-b border-gray-200">
@@ -192,11 +245,25 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                                 </Button>
                             </>
                         )}
+                        <Button
+                            type="button"
+                            onClick={() => setIsReviewingDocuments((isReviewing) => !isReviewing)}
+                            variant={isReviewingDocuments ? 'default' : 'outline'}
+                            disabled={isLoading || isDocumentsError || isUploading || isDeletingDocument}
+                        >
+                            {isReviewingDocuments ? 'Concluir revisão' : 'Revisar documentos'}
+                        </Button>
                     </div>
                 </div>
             </div>
 
             <div className="p-6">
+                {isReviewingDocuments && !isDocumentsError && (
+                    <p className="mb-6 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                        A revisão é exclusiva da equipe administrativa. Remova o arquivo incorreto e envie o PDF
+                        corrigido na categoria adequada.
+                    </p>
+                )}
                 {isDocumentsError ? (
                     <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                         Não foi possível carregar os documentos. Atualize a página ou entre novamente no sistema.
@@ -206,11 +273,11 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                         <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-4" />
                         <p className="text-gray-600">Carregando documentos...</p>
                     </div>
-                ) : documentsData && documentsData.length > 0 ? (
+                ) : documentsData && (documentsData.length > 0 || isReviewingDocuments) ? (
                     <div className="space-y-6">
                         {documentTypes.map((docType) => {
                             const docs = getDocumentsByType(docType);
-                            if (docs.length === 0) return null;
+                            if (docs.length === 0 && !isReviewingDocuments) return null;
 
                             const isExpanded = expandedSections.has(docType);
                             const toggleSection = () => toggleExpandedSection(docType);
@@ -221,6 +288,7 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                                     className="p-4 bg-gray-50 rounded-lg"
                                 >
                                     <button
+                                        type="button"
                                         onClick={toggleSection}
                                         className="w-full flex items-center justify-between text-left mb-4 hover:bg-gray-100 -m-2 p-2 rounded transition-colors"
                                     >
@@ -239,6 +307,24 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                                             )}
                                         </motion.div>
                                     </button>
+
+                                    {isReviewingDocuments && (
+                                        <label className="mb-3 block text-sm font-medium text-gray-700">
+                                            Enviar PDF para esta categoria
+                                            <input
+                                                type="file"
+                                                accept=".pdf,application/pdf"
+                                                onChange={(event) => handleUploadDocument(docType, event)}
+                                                disabled={isUploading || isDeletingDocument || docs.length >= 5}
+                                                className="mt-2 block w-full rounded-md border border-gray-300 bg-white p-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
+                                            />
+                                            {docs.length >= 5 && (
+                                                <span className="mt-1 block text-xs text-gray-500">
+                                                    Limite de 5 arquivos nesta categoria. Remova um arquivo antes de enviar outro.
+                                                </span>
+                                            )}
+                                        </label>
+                                    )}
 
                                     {isExpanded && (
                                         <div className="space-y-2">
@@ -281,6 +367,25 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                                                                     <Download className="h-4 w-4 mr-2" />
                                                                     Baixar
                                                                 </Button>
+                                                                {isReviewingDocuments && (
+                                                                    <Button
+                                                                        type="button"
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() =>
+                                                                            handleDeleteDocument(
+                                                                                doc.id,
+                                                                                doc.nomeArquivo || doc.fileName || `Documento ${idx + 1}`,
+                                                                            )
+                                                                        }
+                                                                        disabled={isDeletingDocument || isUploading}
+                                                                        className="h-8 w-8 px-2 text-red-600 hover:bg-red-50 hover:text-red-800"
+                                                                        title="Excluir documento"
+                                                                        aria-label={`Excluir ${doc.nomeArquivo || doc.fileName || `Documento ${idx + 1}`}`}
+                                                                    >
+                                                                        <Minus className="h-4 w-4" />
+                                                                    </Button>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     ))}
@@ -373,6 +478,17 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
                         <p className="text-xs text-blue-600 italic mt-3">
                             Você poderá solicitar revisão desses documentos posteriormente
                         </p>
+                    </div>
+                )}
+                {isReviewingDocuments && (
+                    <div className="mt-6 flex justify-end">
+                        <Button
+                            type="button"
+                            onClick={() => setIsReviewingDocuments(false)}
+                            disabled={isUploading || isDeletingDocument}
+                        >
+                            Concluir revisão
+                        </Button>
                     </div>
                 )}
             </div>
