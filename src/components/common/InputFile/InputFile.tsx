@@ -17,6 +17,7 @@ export const InputFile = ({
   id = `file-input-${name}`,
   accept = '.pdf,.jpg,.jpeg,.png,.doc,.docx',
   disabled,
+  maxSizeMB = 8,
   selectOptions,
   description,
   label,
@@ -177,7 +178,7 @@ export const InputFile = ({
               id={id}
               label="Arraste os arquivos do Explorador de Arquivos para este campo"
               allowedExtensions={accept.split(',')}
-              maxSizeMB={8}
+              maxSizeMB={maxSizeMB}
               maxFiles={DEFAULT_MAX_FILES}
               initialFileCount={existingFilesCount}
               multiple

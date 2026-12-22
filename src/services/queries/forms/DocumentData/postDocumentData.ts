@@ -1,8 +1,27 @@
 import { api } from '@/services/api';
+import axios from 'axios';
 import { toast } from '@/utils/toast';
 import { useMutation, useQuery, useQueries, useQueryClient } from '@tanstack/react-query';
 import { Endpoints } from '@/services/endpoints';
 import { useAuthStore } from '@/store/useAuthStore';
+
+function getUploadErrorMessage(error: unknown) {
+  if (axios.isAxiosError<{ message?: unknown }>(error)) {
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      return 'Sua sessão pode ter expirado ou você não tem permissão. Entre novamente e tente.';
+    }
+
+    const message = error.response?.data?.message;
+    if (typeof message === 'string' && message.trim()) return message;
+    if (error.response?.status) {
+      return `O servidor recusou o envio (HTTP ${error.response.status}). Verifique o arquivo e tente novamente.`;
+    }
+    return 'Não foi possível conectar à API para enviar os documentos. Tente novamente.';
+  }
+
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return 'Não foi possível enviar os documentos. Verifique os arquivos e tente novamente.';
+}
 
 function getAuthorizationHeaders() {
   const token = useAuthStore.getState().token;
@@ -42,7 +61,7 @@ export function PostDocumentData() {
 
     onError: (error, variables) => {
       console.error(`Erro ao enviar documento ${variables.documentType}:`, error);
-      toast.error(`Erro ao enviar documento ${variables.documentType}. Tente novamente.`);
+      toast.error(`Erro ao enviar documento ${variables.documentType}`, getUploadErrorMessage(error));
     },
   });
 }
@@ -91,7 +110,7 @@ export function PostMultipleDocumentsData() {
 
     onError: (error) => {
       console.error('Erro ao enviar documentos:', error);
-      toast.error('Erro ao enviar alguns documentos. Verifique e tente novamente.');
+      toast.error('Erro no envio', getUploadErrorMessage(error));
     },
   });
 }

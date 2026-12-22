@@ -129,9 +129,6 @@ export const DocumentData = ({ label }: { label: string }) => {
           refetchDocuments();
           completeStep();
         },
-        onError: () => {
-          toast.error('Erro no envio', 'Ocorreu um erro ao processar os documentos. Tente novamente.');
-        },
       });
     } catch (error) {
       console.error('Erro no processamento:', error);
@@ -234,6 +231,7 @@ export const DocumentData = ({ label }: { label: string }) => {
                       name={name}
                       id={`file-input-${name}`}
                       accept=".pdf"
+                      maxSizeMB={5}
                       disabled={
                         formValues[name as keyof FormValues] === 'Não possui' ||
                         isLoadingDocuments ||

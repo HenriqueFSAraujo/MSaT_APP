@@ -3,6 +3,7 @@ export interface InputFileProps {
   id?: string;
   accept?: string;
   disabled?: boolean;
+  maxSizeMB?: number;
   selectOptions?: {
     value: string;
     label: string;
