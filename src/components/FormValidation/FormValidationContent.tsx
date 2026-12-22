@@ -80,7 +80,7 @@ export const FormValidationContent = ({
         'bankStatements', 'businessDocuments', 'taxDocuments', 'meiDocuments', 'healthDisability', 'familyComposition', 'governmentProgram'];
 
     const userId = studentId ? parseInt(studentId, 10) : 0;
-    const { data: documentsData } = useAllDocumentsList(userId, documentTypes);
+    const { data: documentsData, isError: isDocumentsError } = useAllDocumentsList(userId, documentTypes);
 
     const [viewingDocument, setViewingDocument] = useState<{ id: number; base64: string; fileName: string } | null>(null);
     const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -803,7 +803,11 @@ export const FormValidationContent = ({
                         </div>
 
                         <div className="p-6">
-                            {documentsData && documentsData.length > 0 ? (
+                            {isDocumentsError ? (
+                                <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                                    Não foi possível carregar os documentos. Atualize a página ou entre novamente no sistema.
+                                </p>
+                            ) : documentsData && documentsData.length > 0 ? (
                                 <div className="space-y-6">
                                     {documentTypes.map((docType) => {
                                         const docs = getDocumentsByType(docType);

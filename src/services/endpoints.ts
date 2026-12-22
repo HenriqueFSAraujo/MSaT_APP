@@ -18,7 +18,8 @@ export const Endpoints = {
     Address_Data: '/enderecos',
     Document_Data: {
       upload: '/documentos-gerais-pdf/upload',
-      download: '/documentos-gerais-pdf/download/list'
+      download: '/documentos-gerais-pdf/download/list',
+      delete: '/documentos-gerais-pdf',
     },
     Family_Composition: '/composicao-familiar',
     Housing_Data: '/form-condicoes-habitacionais',

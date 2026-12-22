@@ -2,6 +2,15 @@ import { api } from '@/services/api';
 import { toast } from '@/utils/toast';
 import { useMutation, useQuery, useQueries, useQueryClient } from '@tanstack/react-query';
 import { Endpoints } from '@/services/endpoints';
+import { useAuthStore } from '@/store/useAuthStore';
+
+function getAuthorizationHeaders() {
+  const token = useAuthStore.getState().token;
+  if (!token) {
+    throw new Error('Sessão expirada. Entre novamente para acessar os documentos.');
+  }
+  return { Authorization: `Bearer ${token}` };
+}
 
 export type DocumentUploadPayload = {
   file: File;
@@ -21,6 +30,7 @@ export function PostDocumentData() {
 
       return api.post(endpoint, formData, {
         headers: {
+          ...getAuthorizationHeaders(),
           'Content-Type': undefined,
         },
       });
@@ -54,6 +64,7 @@ export function PostMultipleDocumentsData() {
 
         const response = await api.post(endpoint, formData, {
           headers: {
+            ...getAuthorizationHeaders(),
             'Content-Type': undefined,
           },
         }).catch(error => {
@@ -85,6 +96,26 @@ export function PostMultipleDocumentsData() {
   });
 }
 
+export function useDeleteDocument() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['delete-document'],
+    mutationFn: ({ documentId }: { documentId: number; userId: number }) =>
+      api.delete(`${Endpoints.Forms.Document_Data.delete}/${documentId}`, {
+        headers: getAuthorizationHeaders(),
+      }),
+    onSuccess: (_data, variables) => {
+      toast.success('Documento removido com sucesso!');
+      queryClient.invalidateQueries({ queryKey: ['documents-list', variables.userId] });
+    },
+    onError: (error) => {
+      console.error('Erro ao remover documento:', error);
+      toast.error('Erro ao remover o documento. Tente novamente.');
+    },
+  });
+}
+
 export type DocumentResponse = {
   id: number;
   nomeArquivo: string;
@@ -103,7 +134,9 @@ export function useDocumentsList(userId: number, documentType: string) {
     queryFn: async () => {
       const endpoint = `${Endpoints.Forms.Document_Data.download}/${documentType}?userId=${userId}`;
 
-      const response = await api.get<DocumentResponse[]>(endpoint);
+      const response = await api.get<DocumentResponse[]>(endpoint, {
+        headers: getAuthorizationHeaders(),
+      });
       return response.data;
     },
     enabled: !!userId && !!documentType,
@@ -115,17 +148,15 @@ export function useAllDocumentsList(userId: number, documentTypes: string[]) {
     queries: documentTypes.map(docType => ({
       queryKey: ['documents-list', userId, docType],
       queryFn: async () => {
-        try {
-          const endpoint = `${Endpoints.Forms.Document_Data.download}/${docType}?userId=${userId}`;
-          const response = await api.get<DocumentResponse[]>(endpoint);
+        const endpoint = `${Endpoints.Forms.Document_Data.download}/${docType}?userId=${userId}`;
+        const response = await api.get<DocumentResponse[]>(endpoint, {
+          headers: getAuthorizationHeaders(),
+        });
 
-          return (response.data || []).map(doc => ({
-            ...doc,
-            documentType: doc.documentType || docType,
-          }));
-        } catch {
-          return [];
-        }
+        return (response.data || []).map(doc => ({
+          ...doc,
+          documentType: doc.documentType || docType,
+        }));
       },
       enabled: !!userId,
       retry: false,
@@ -163,7 +194,9 @@ export function useViewDocument() {
     mutationFn: async ({ documentId, documentType, userId }: { documentId: number; documentType: string; userId: number }) => {
       const endpoint = `${Endpoints.Forms.Document_Data.download}/${documentType}?userId=${userId}`;
 
-      const response = await api.get<DocumentResponse[]>(endpoint);
+      const response = await api.get<DocumentResponse[]>(endpoint, {
+        headers: getAuthorizationHeaders(),
+      });
       const documents = response.data;
 
       if (!documents || documents.length === 0) {

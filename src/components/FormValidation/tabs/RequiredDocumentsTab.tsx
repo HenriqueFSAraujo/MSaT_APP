@@ -90,7 +90,11 @@ const renderEmptySection = () => (
 
 export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocument }: RequiredDocumentsTabProps) => {
     const userId = studentId ? parseInt(studentId, 10) : 0;
-    const { data: documentsData, isLoading: isDocumentsLoading } = useAllDocumentsList(userId, documentTypes);
+    const {
+        data: documentsData,
+        isLoading: isDocumentsLoading,
+        isError: isDocumentsError,
+    } = useAllDocumentsList(userId, documentTypes);
 
     // Usar store Zustand
     const {
@@ -193,7 +197,11 @@ export const RequiredDocumentsTab = ({ studentId, onViewDocument, onDownloadDocu
             </div>
 
             <div className="p-6">
-                {isLoading ? (
+                {isDocumentsError ? (
+                    <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        Não foi possível carregar os documentos. Atualize a página ou entre novamente no sistema.
+                    </p>
+                ) : isLoading ? (
                     <div className="flex flex-col items-center justify-center py-12">
                         <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-4" />
                         <p className="text-gray-600">Carregando documentos...</p>
